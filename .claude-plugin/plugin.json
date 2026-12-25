@@ -1,0 +1,18 @@
+{
+  "name": "twicetold",
+  "version": "1.0.0",
+  "description": "Say it twice and your agent learns it. Every lesson is tested on your own past requests before it is used.",
+  "author": {
+    "name": "prathameshfuke",
+    "url": "https://github.com/prathameshfuke"
+  },
+  "homepage": "https://github.com/prathameshfuke/twicetold",
+  "repository": "https://github.com/prathameshfuke/twicetold",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "learning",
+    "preferences",
+    "lessons"
+  ]
+}

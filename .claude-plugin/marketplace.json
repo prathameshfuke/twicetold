@@ -1,0 +1,14 @@
+{
+  "name": "twicetold",
+  "description": "Twicetold: say it twice and your agent learns it.",
+  "owner": {
+    "name": "prathameshfuke"
+  },
+  "plugins": [
+    {
+      "name": "twicetold",
+      "source": "./",
+      "description": "Learns from your corrections, and keeps a lesson only after testing that it helps."
+    }
+  ]
+}

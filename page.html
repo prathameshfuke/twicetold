@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twicetold</title>
+<style>
+@font-face{font-family:Flex;src:url(font.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#0d0d0d,#fff);--dim:light-dark(#62625f,#a3a3a0);--line:light-dark(#dededb,#303030);--hot:#ff4a1c;--deep:#b32c08;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}::selection{background:var(--hot);color:#0d0d0d}body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.5 Flex,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:880px;margin:auto;padding:32px 24px 120px}h1,h2,p{margin:0}
+header{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.02em;padding-bottom:56px}header svg{height:20px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:16px 56px;align-items:end;padding-bottom:48px}
+.n{font-size:168px;line-height:.76;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850;grid-column:1/-1;text-wrap:balance;padding-bottom:20px}.sub{color:var(--dim);grid-column:1/-1;max-width:58ch;padding-top:12px}
+.chart{width:100%;height:128px;overflow:visible}.chart rect{fill:var(--line);transform-origin:bottom;transform-box:fill-box;animation:grow .7s var(--ease) both}.chart rect.now{fill:var(--hot)}
+.chart text{fill:var(--dim);font-size:11px;font-weight:500}@keyframes grow{from{transform:scaleY(0)}}
+section{padding-top:52px}h2{font-size:22px;font-weight:800;letter-spacing:-.02em;padding-bottom:14px;border-bottom:3px solid var(--ink)}
+.l{border-bottom:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:1fr auto;gap:6px 32px;align-items:start}
+.do{font-size:19px;line-height:1.38;font-weight:600;letter-spacing:-.01em;text-wrap:pretty;max-width:52ch}.why{color:var(--dim);font-size:15px;grid-column:1;max-width:62ch}
+button{--d:5px;position:relative;font:inherit;font-size:15px;font-weight:700;color:var(--bg);background:var(--ink);border:0;padding:9px 16px;min-height:40px;cursor:pointer;transition:translate .16s var(--ease);margin:0 var(--d) var(--d) 0}
+button::before,button::after{content:"";position:absolute;transition:.16s var(--ease)}button::before{left:0;top:100%;width:100%;height:var(--d);background:var(--deep);transform:skewX(45deg);transform-origin:0 0}
+button::after{left:100%;top:0;width:var(--d);height:100%;background:var(--hot);transform:skewY(45deg);transform-origin:0 0}
+button:active{translate:4px 4px}button:active::before{height:1px}button:active::after{width:1px}
+button.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}button.quiet::before,button.quiet::after{display:none}button.quiet:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.b{display:flex;gap:10px;grid-row:1/3;grid-column:2}details{grid-column:1/-1;font-size:15px;color:var(--dim)}summary{cursor:pointer;width:fit-content;padding:4px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;list-style:none}summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--ink)}details p{padding:6px 0 0;overflow-wrap:anywhere;max-width:66ch}details p b{font-weight:700;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 90px;background:var(--ink);color:var(--bg);padding:12px 12px 12px 20px;display:flex;gap:18px;align-items:center;font-size:15px;font-weight:600;transition:translate .45s var(--ease),visibility .45s;visibility:hidden;max-width:calc(100vw - 32px)}
+.toast.on{translate:-50% 0;visibility:visible}.toast button{background:var(--bg);color:var(--ink)}
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media(max-width:600px){main{padding:24px 18px 110px}header{padding-bottom:36px}.top{grid-template-columns:1fr;gap:28px}.n{font-size:132px}.l{grid-template-columns:1fr}.b{grid-column:1;grid-row:auto;padding-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*){animation:none!important;transition:none!important}}
+</style>
+<main><header><svg viewBox="18 0 161 104" aria-hidden="true"><path fill="currentColor" d="M18 40H50L80 104H48Z"/><path fill="#ff4a1c" d="M66 40H98L113 72L147 0H179L130 104H96Z"/></svg>twicetold</header><div class="top"><h1>How often you had to repeat yourself</h1><div class="n" id="n">–</div><svg class="chart" id="chart" viewBox="0 0 400 112" preserveAspectRatio="xMinYMax meet" role="img"></svg><p class="sub" id="sub" role="status">Loading</p></div><div id="list"></div></main>
+<div class="toast" id="toast" role="status"><span id="tt"></span><button id="tb">Undo</button></div>
+<script>
+const $=i=>document.getElementById(i),token=location.hash.slice(1);
+const GROUPS=[["Needs your yes",["ask"]],["In use",["kept","yours"]],["Could not be tested, your call",["unproven"]],["Heard, not used yet",["watching"]],["Not used",["dropped","failing","off"]]];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const when=t=>new Date(t*1000).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"X-Token":token},body:b&&JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const lost=()=>{$("sub").textContent="This page has closed. Run /twicetold:show in Claude Code to open it again."};
+let first=true,timer;
+function chart(w){const s=$("chart"),max=Math.max(3,...w),ns="http://www.w3.org/2000/svg";s.replaceChildren();s.setAttribute("aria-label","Repeats per week, oldest first: "+w.join(", "));
+ w.forEach((v,i)=>{const h=Math.max(2,v/max*84),r=document.createElementNS(ns,"rect"),x=i*50+4;for(const[k,z]of Object.entries({x,y:92-h,width:42,height:h}))r.setAttribute(k,z);if(i==7)r.classList.add("now");r.style.animationDelay=i*40+"ms";s.append(r);
+ if(i==0||i==7){const t=document.createElementNS(ns,"text");t.setAttribute("x",i?396:4);t.setAttribute("y",109);if(i)t.setAttribute("text-anchor","end");t.textContent=i?"This week":"8 weeks ago";s.append(t)}})}
+function row(l){const d=el("div","l"),b=el("div","b");d.style.viewTransitionName="l"+l.id;d.append(el("p","do",l.do),el("p","why",l.why+(l.power&&l.status=="ask"?" Read it carefully first.":"")));
+ const on=l.status=="kept"||l.status=="yours",btn=(t,what,q)=>{const x=el("button",q?"quiet":"",t);x.setAttribute("aria-label",t+": "+l.do);x.onclick=()=>set(l,what);b.append(x)};
+ if(on)btn("Turn off","off",1);else if(l.status=="ask"){btn("No","off",1);btn("Allow","use")}else btn("Use it","use",l.status!="unproven");d.append(b);
+ const m=el("details"),n=l.said.length;m.append(el("summary","",n==1?"What you said":`What you said, ${n} times`));l.said.forEach(s=>{const p=el("p");p.append(el("b","",when(s.at)+"  "),s.text);m.append(p)});
+ if(l.original!=l.do){const p=el("p");p.append(el("b","","Before testing  "),l.original);m.append(p)}d.append(m);return d}
+async function load(){let d;try{d=await api("data")}catch{return lost()}
+ const draw=()=>{$("n").textContent=d.weeks[7];if(first)chart(d.weeks);first=false;
+  $("sub").textContent=d.lessons.length?"Times this week you told an agent something you had already told one before. This should fall.":"Nothing learned yet. Keep working as normal: corrections show up here, and one is tested once you have had to repeat it.";
+  $("list").replaceChildren(...GROUPS.flatMap(([t,ss])=>{const ls=d.lessons.filter(l=>ss.includes(l.status));if(!ls.length)return[];const s=el("section");s.append(el("h2","",t),...ls.map(row));return[s]}))};
+ document.startViewTransition&&!first?document.startViewTransition(draw):draw()}
+async function set(l,what,quiet){const was=l.status=="kept"||l.status=="yours";try{await api("act",{id:l.id,do:what})}catch{return lost()}await load();clearTimeout(timer);$("toast").classList.remove("on");
+ if(quiet||was==(what=="use"))return;$("tt").textContent=what=="use"?"In use from your next session":"Turned off from your next session";$("tb").onclick=()=>set(l,was?"use":"off",1);$("toast").classList.add("on");timer=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+load();
+</script></html>
